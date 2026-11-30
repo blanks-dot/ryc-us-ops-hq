@@ -47,6 +47,7 @@ tr.moved td select{border-color:var(--pink);background:var(--pinkbg)}
 .pg{display:flex;align-items:center;gap:3px}.pg button{width:14px;height:14px;border-radius:4px;border:1.5px solid #b9bfd9;background:#fff;padding:0;cursor:pointer}
 .pg button.on{background:var(--ink);border-color:var(--ink)}.pg span{font-size:12px;color:var(--ink2);margin-left:6px;min-width:26px}
 .legend{font-size:12px;color:var(--ink3);margin:10px 2px 0}
+.note-local{background:var(--pinkbg);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:13.5px;color:#7a1538}
 .addc{display:flex;gap:6px}.addc input{border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:14px;min-width:170px}
 @media (max-width:760px){.tools input[type=search]{min-width:0;flex:1}.tools .sp1{margin-left:0}
  table,tbody,tr,td{display:block}thead{display:none}tr{padding:8px 4px;border-bottom:1px solid var(--line2)}td{border:0;padding:3px 10px}
@@ -60,11 +61,12 @@ tr.moved td select{border-color:var(--pink);background:var(--pinkbg)}
   <input type="search" id="q" placeholder="Search chapters or states" aria-label="Search">
   <select id="fo" aria-label="Owner"><option value="">All owners</option></select>
   <select id="fc" aria-label="Coordinator"><option value="">All coordinators</option></select>
-  <select id="fs" aria-label="Status"><option value="">All statuses</option><option value="running">Running</option><option value="hold">On hold</option><option value="not">Not running</option><option value="new">New (Spring 2027)</option></select>
+  <select id="fs" aria-label="Status"><option value="">All statuses</option><option value="running">Running</option><option value="hold">Status TBD</option><option value="not">Not running</option><option value="new">New (Spring 2027)</option></select>
   <span class="sp1"></span>
   <form class="addc" id="addc"><input id="addn" placeholder="Add a new chapter" aria-label="New chapter name"><button class="btn">Add</button></form>
   <button class="btn ghost" id="reset">Reset owners</button><button class="btn" id="copy">Copy as list</button>
 </div>
+<p class="note-local" role="note">For now, owner changes and notes save in this browser only. After you change owners, tap Copy as list and paste it in the US Ops HQ thread in #us-ops so Mary can update the sheet and the app.</p>
 <p class="sum" id="sum"></p>
 <div class="tw"><table><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
 <p class="legend" id="legend"></p>
@@ -79,7 +81,7 @@ function toast(m){const t=document.querySelector('.toast');t.textContent=m;t.cla
 
 const KEY='usops-chapters-v2';let S=load(KEY)||{own:{},steps:{},added:[]};S.notes=S.notes||{};
 const INT={alaysia:'Alaysia',lily:'Lily',nicole:'Nicole',aisling:'Aisling'};const INT_CO={alaysia:'Whitney',lily:'Whitney',nicole:'Sierra',aisling:'Sierra'};
-const SL={running:'Running',hold:'On hold',not:'Not running',new:'New (Spring 2027)'};
+const SL={running:'Running',hold:'Status TBD',not:'Not running',new:'New (Spring 2027)'};
 const PLAN=D.plan||{};const base=D.chapters.map(c=>{const l1=c.l1.toLowerCase().trim();const p=INT[l1]?'':(PLAN[c.name]||'');const intern=INT[l1]?l1:p;
  return {...c,short:c.name.replace(/^Run /,''),owner0:intern,co0:INT[l1]?(c.l2||INT_CO[l1]):p?INT_CO[p]:(['Catherine','Sierra','Whitney'].includes(c.l1)?c.l1:''),
   status:c.f26==='Yes'?'running':c.f26==='TBD'?'hold':'not'}});
@@ -100,9 +102,9 @@ function draw(){
   <td data-l="Coordinator">${esc(co(c)||'')}</td><td data-l="Status"><span class="stt s-${c.status}">${SL[c.status]}</span></td>
   <td data-l="Notes" class="ntd"><input class="nt" data-n="${esc(c.name)}" value="${esc(S.notes[c.name]||'')}" placeholder="Add a note" aria-label="Notes for ${esc(c.name)}"></td></tr>`}).join('');
  const R=rows(),cnt=k=>R.filter(c=>own(c)===k).length;
- document.getElementById('sum').innerHTML=`<b>${r.length}</b> of ${R.length} chapters shown. Owners: `+Object.entries(INT).map(([k,v])=>`${v} <b>${cnt(k)}</b>`).join(', ')+`, unassigned <b>${R.filter(c=>!own(c)&&c.status!=='not').length}</b> (plus ${R.filter(c=>c.status==='not').length} not running)`;
+ document.getElementById('sum').innerHTML=`<b>${r.length}</b> of ${R.length} chapters shown. Owners: `+Object.entries(INT).map(([k,v])=>{const nn=R.filter(c=>c.status==='new'&&own(c)===k).length;return `${v} <b>${cnt(k)}</b>${nn?` (${nn} new)`:''}`}).join(', ')+`, unassigned <b>${R.filter(c=>!own(c)&&c.status!=='not').length}</b> (plus ${R.filter(c=>c.status==='not').length} not running)`;
 }
-document.getElementById('legend').textContent='Dates in brackets are the season each chapter started. Notes save in this browser only. Each intern holds 25 returning chapters; Alaysia and Aisling also hold the 7 on-hold chapters. New chapters go to the intern with the fewest new ones, aiming for 5 each. Owner changes save in this browser only. Coordinator follows the intern.';
+document.getElementById('legend').textContent='Dates in brackets are the season each chapter started. Running, Status TBD and Not running come from the F26 Status column on the US Chapter Index sheet (Chapter Assignments tab), so fix a wrong status there. Each intern holds about 25 returning chapters; Alaysia and Aisling also hold the 7 with status TBD. We expect 15 to 20 new chapters: each goes to the intern with the fewest new ones, so about 4 to 5 each. Coordinator follows the intern.';
 document.getElementById('fo').innerHTML+=Object.entries(INT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+'<option value="none">Unassigned</option>';
 document.getElementById('fc').innerHTML+=['Whitney','Sierra','Catherine'].map(v=>`<option>${v}</option>`).join('')+'<option value="none">None</option>';
 ['q','fo','fc','fs'].forEach(id=>document.getElementById(id).addEventListener('input',draw));
