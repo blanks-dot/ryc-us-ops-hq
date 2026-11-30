@@ -132,7 +132,7 @@ dialog{border:0;border-radius:16px;padding:0;max-width:520px;width:calc(100% - 2
     <span id="chips"></span>
   </div>
   <p class="wow">Update a task as soon as it changes. Anything overdue counts as uncovered until someone takes it. Post your check-in before each weekly call.</p>
-  <div class="note-local" role="note"><span>For now, edits save in this browser only. When you add or change tasks, copy your changes and paste them in the US Ops HQ thread in #us-ops so Mary sees them.</span><button class="btn" id="mine" type="button">Copy my changes</button></div>
+  <div class="note-local" role="note"><span><b>The tracker has moved into the RYC app</b>, where everyone's changes save for the whole team. Please update tasks and post check-ins there, not here: <a href="https://app.runyourcity.org/us-ops">open the US Ops Tracker</a>. Edits on this page save in this browser only.</span></div>
   <form class="add" id="add"><input type="text" id="atx" placeholder="Add a task" aria-label="New task"><select id="awho" aria-label="Owner"></select><label class="adue">Due <input type="date" id="adue" aria-label="Deadline"></label><select id="aph" aria-label="Phase"><option value="close">Fall close</option><option value="plan" selected>Spring plan + recruit</option><option value="all">All year</option></select><button class="btn">Add task</button></form>
   <div id="groups"></div>
 </section>
@@ -238,7 +238,7 @@ const dlg=document.getElementById('dlg');const sp=id=>document.getElementById(id
 function fillCI(pid){const c=S.ci[pid]||{done:[],now:[],blk:[]};document.getElementById('fdone').value=c.done.join('\n');document.getElementById('fnow').value=c.now.join('\n');document.getElementById('fblk').value=c.blk.join('\n')}
 document.getElementById('post').onclick=()=>{if(me.startsWith('p:')&&me!=='p:none')document.getElementById('fwho').value=me.slice(2);fillCI(document.getElementById('fwho').value);dlg.showModal()};document.getElementById('fwho').onchange=e=>fillCI(e.target.value);
 dlg.addEventListener('close',()=>{if(dlg.returnValue!=='ok')return;const who=document.getElementById('fwho').value;S.ci[who]={done:sp('fdone'),now:sp('fnow'),blk:sp('fblk')};save(KEY,S);if(!me){me='p:'+who;save('usops-me',me);document.getElementById('me').value=me}draw();toast('Check-in posted. It is on the agenda')});
-document.getElementById('mine').onclick=async()=>{const T=Object.fromEntries(all().map(t=>[t.id,t]));const B=Object.fromEntries(D.tasks.map(t=>[t.id,t]));const L=[];const who=me.startsWith('p:')&&me!=='p:none'?nm(me.slice(2)):'';
+(document.getElementById('mine')||{}).onclick=async()=>{const T=Object.fromEntries(all().map(t=>[t.id,t]));const B=Object.fromEntries(D.tasks.map(t=>[t.id,t]));const L=[];const who=me.startsWith('p:')&&me!=='p:none'?nm(me.slice(2)):'';
  const own=t=>t.owners.map(nm).join(', ');
  const add=S.extra.filter(t=>!S.del.includes(t.id)).map(t=>'   - '+(T[t.id]||t).text+' ('+own(T[t.id]||t)+(dueOf(t)?', due '+fmt(dueOf(t)):'')+')');if(add.length)L.push('Added:',...add);
  const sts=Object.keys(S.ch).filter(id=>T[id]&&S.st[id]&&(!B[id]||S.st[id]!==B[id].status)).map(id=>'   - '+T[id].text+' ('+own(T[id])+'): '+ST[S.st[id]]);if(sts.length)L.push('Status:',...sts);
